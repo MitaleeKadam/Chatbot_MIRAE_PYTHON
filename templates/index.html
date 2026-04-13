@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link href="favicon.png" rel="icon">
+  <link rel="manifest" href="/static/manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="MiraFin">
+  <meta name="theme-color" content="#f58220">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="apple-touch-icon" href="/static/favicon.png">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Mira Finance</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy:#0a1628; --navy2:#112240; --blue:#1a56db;
+    --orange:#f58220; --orange2:#ff9a3c; --green:#22c55e;
+    --white:#ffffff; --gray1:#f8fafc; --gray2:#e2e8f0;
+    --gray3:#94a3b8; --text:#1e293b; --radius:14px;
+    --safe-bottom:env(safe-area-inset-bottom,0px);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'DM Sans',sans-serif;background:var(--gray1);color:var(--text);min-height:100vh;}
+  header{position:sticky;top:0;z-index:100;background:var(--white);border-bottom:3px solid var(--orange);box-shadow:0 2px 20px rgba(0,0,0,.07);padding:0 40px;height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px;}
+  .logo{display:flex;align-items:center;text-decoration:none;flex-shrink:0;}
+  nav{display:flex;align-items:center;gap:4px;flex:1;justify-content:center;}
+  nav a{text-decoration:none;color:var(--text);font-size:14px;font-weight:500;padding:7px 14px;border-radius:8px;transition:background .2s,color .2s;}
+  nav a:hover{background:var(--gray1);color:var(--blue);}
+  .header-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+  .hamburger{display:none;flex-direction:column;gap:5px;cursor:pointer;background:none;border:none;padding:6px;border-radius:8px;}
+  .hamburger span{display:block;width:20px;height:2px;background:var(--navy);border-radius:2px;transition:all .3s;}
+  .btn-outline{border:1.5px solid var(--blue);color:var(--blue);background:transparent;padding:7px 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;}
+  .btn-outline:hover{background:var(--blue);color:var(--white);}
+  .btn-primary{background:var(--green);color:var(--white);border:none;padding:8px 16px;border-radius:8px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;}
+  .btn-primary:hover{background:#16a34a;}
+  .btn-danger{background:#ef4444;color:var(--white);border:none;padding:7px 14px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;}
+  .btn-danger:hover{background:#dc2626;}
+  .user-chip{display:flex;align-items:center;gap:6px;background:var(--gray1);border:1px solid var(--gray2);border-radius:50px;padding:4px 12px 4px 4px;font-size:13px;font-weight:500;color:var(--text);}
+  .user-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--orange));display:flex;align-items:center;justify-content:center;color:white;font-size:11px;font-weight:700;flex-shrink:0;}
+  .mobile-nav{display:none;position:fixed;inset:0;z-index:500;background:rgba(10,22,40,.65);backdrop-filter:blur(4px);}
+  .mobile-nav.open{display:flex;}
+  .mobile-nav-drawer{background:var(--white);width:270px;height:100%;padding:0 0 24px;display:flex;flex-direction:column;gap:0;animation:slideRight .28s ease;overflow-y:auto;position:relative;}
+  @keyframes slideRight{from{transform:translateX(-100%)}to{transform:translateX(0)}}
+  .mnav-header{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;border-bottom:1px solid var(--gray2);margin-bottom:8px;}
+  .mnav-close-btn{background:var(--gray1);border:none;width:32px;height:32px;border-radius:50%;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .mobile-nav-drawer a{text-decoration:none;color:var(--text);font-size:15px;font-weight:500;padding:12px 20px;display:flex;align-items:center;gap:10px;transition:background .2s;}
+  .mobile-nav-drawer a:hover{background:var(--gray1);color:var(--blue);}
+  .mnav-sep{border:none;border-top:1px solid var(--gray2);margin:8px 0;}
+  .mnav-user-box{background:var(--gray1);margin:0 16px 8px;border-radius:12px;padding:14px;display:none;}
+  .mnav-user-box.visible{display:block;}
+  .mnav-user-name{font-weight:700;font-size:14px;color:var(--navy);}
+  .mnav-user-email{font-size:12px;color:var(--gray3);margin-top:2px;margin-bottom:10px;}
+  .mnav-logout-btn{width:100%;background:#fee2e2;color:#991b1b;border:none;border-radius:8px;padding:9px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  #pwa-banner{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--navy);color:var(--white);border-radius:16px;padding:14px 18px;gap:12px;align-items:center;z-index:300;box-shadow:0 8px 32px rgba(0,0,0,.3);max-width:calc(100vw - 32px);width:max-content;}
+  #pwa-banner.show{display:flex;}
+  #pwa-banner p{font-size:13px;line-height:1.4;}
+  #pwa-banner strong{color:var(--orange2);}
+  #pwa-install-btn{background:var(--orange);color:white;border:none;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;font-family:'DM Sans',sans-serif;}
+  #pwa-dismiss{background:none;border:none;color:rgba(255,255,255,.4);font-size:18px;cursor:pointer;}
+  .hero{background:var(--navy);color:var(--white);padding:80px 48px;display:flex;align-items:center;justify-content:space-between;gap:48px;min-height:540px;position:relative;overflow:hidden;}
+  .hero::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(245,130,32,.12) 0%,transparent 70%);pointer-events:none;}
+  .hero-text{max-width:520px;position:relative;z-index:1;}
+  .hero-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(245,130,32,.15);border:1px solid rgba(245,130,32,.3);color:var(--orange2);font-size:12px;font-weight:600;padding:5px 12px;border-radius:50px;margin-bottom:20px;letter-spacing:.5px;text-transform:uppercase;}
+  .hero h1{font-family:'Syne',sans-serif;font-size:52px;font-weight:800;line-height:1.1;margin-bottom:20px;letter-spacing:-1px;}
+  .hero h1 span{color:var(--orange);}
+  .hero p{font-size:17px;color:rgba(255,255,255,.65);line-height:1.7;margin-bottom:36px;font-weight:300;}
+  .hero-ctas{display:flex;gap:14px;align-items:center;flex-wrap:wrap;}
+  .hero-cta-primary{background:var(--orange);color:var(--white);border:none;padding:14px 28px;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;}
+  .hero-cta-primary:hover{background:#e07318;transform:translateY(-1px);}
+  .hero-cta-secondary{color:rgba(255,255,255,.8);font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;cursor:pointer;border:none;background:none;font-family:'DM Sans',sans-serif;transition:color .2s;}
+  .hero-right{position:relative;z-index:1;flex-shrink:0;}
+  .stats-card{background:rgba(255,255,255,.06);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:20px;padding:28px;width:300px;}
+  .stats-card h3{font-family:'Syne',sans-serif;font-size:16px;color:rgba(255,255,255,.6);margin-bottom:20px;font-weight:600;}
+  .stat-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08);}
+  .stat-row:last-child{border-bottom:none;}
+  .stat-label{font-size:13px;color:rgba(255,255,255,.5);}
+  .stat-value{font-size:16px;font-weight:600;color:var(--white);}
+  .stat-value.green{color:var(--green);}
+  .stat-value.orange{color:var(--orange2);}
+  .cta-mini-card{background:linear-gradient(135deg,var(--orange),#e8640a);border-radius:14px;padding:18px;margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .cta-mini-card span{font-size:14px;font-weight:600;color:var(--white);}
+  .cta-mini-btn{background:var(--navy);color:var(--white);border:none;padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;white-space:nowrap;transition:all .2s;}
+  .cta-mini-btn:hover{background:#0f1e38;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(10,22,40,.75);z-index:999;align-items:center;justify-content:center;backdrop-filter:blur(4px);padding:16px;}
+  .modal-overlay.active{display:flex;}
+  .modal{background:var(--white);border-radius:20px;padding:36px;width:100%;max-width:400px;box-shadow:0 24px 80px rgba(0,0,0,.25);position:relative;animation:slideUp .3s ease;max-height:90vh;overflow-y:auto;}
+  @keyframes slideUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .modal-close{position:absolute;top:16px;right:16px;background:var(--gray1);border:none;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px;color:var(--gray3);display:flex;align-items:center;justify-content:center;transition:all .2s;}
+  .modal-close:hover{background:var(--gray2);color:var(--text);}
+  .modal-logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--navy);margin-bottom:6px;display:flex;align-items:center;gap:6px;}
+  .modal-subtitle{font-size:13px;color:var(--gray3);margin-bottom:28px;}
+  .form-group{margin-bottom:16px;}
+  .form-group label{display:block;font-size:12px;font-weight:600;color:var(--gray3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:7px;}
+  .form-group input{width:100%;padding:13px 16px;border:1.5px solid var(--gray2);border-radius:10px;font-size:15px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--white);transition:border-color .2s;outline:none;}
+  .form-group input:focus{border-color:var(--blue);}
+  .modal-btn{width:100%;padding:14px;background:var(--navy);color:var(--white);border:none;border-radius:10px;font-size:15px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;margin-top:6px;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .modal-btn:hover{background:var(--blue);}
+  .modal-btn:disabled{opacity:.6;cursor:not-allowed;}
+  .modal-msg{margin-top:14px;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;text-align:center;display:none;}
+  .modal-msg.success{background:#dcfce7;color:#166534;display:block;}
+  .modal-msg.error{background:#fee2e2;color:#991b1b;display:block;}
+  .modal-msg.info{background:#dbeafe;color:#1e40af;display:block;}
+  .otp-hint{font-size:12px;color:var(--gray3);text-align:center;margin-top:10px;}
+  .step-indicator{display:flex;gap:6px;margin-bottom:24px;}
+  .step{height:3px;flex:1;border-radius:2px;background:var(--gray2);}
+  .step.active{background:var(--blue);}
+  .step.done{background:var(--green);}
+  .dashboard-section{padding:40px 48px;display:none;}
+  .dashboard-section.visible{display:block;}
+  .welcome-bar{background:linear-gradient(135deg,var(--navy) 0%,#1a3a6e 100%);border-radius:16px;padding:24px 28px;color:var(--white);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px;margin-bottom:24px;}
+  .welcome-bar h2{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;margin-bottom:4px;}
+  .welcome-bar p{font-size:13px;color:rgba(255,255,255,.6);}
+  .dashboard-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px;margin-bottom:20px;}
+  .dash-card{background:var(--white);border:1px solid var(--gray2);border-radius:var(--radius);padding:20px;transition:box-shadow .2s;}
+  .dash-card:hover{box-shadow:0 4px 20px rgba(0,0,0,.07);}
+  .dash-card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:12px;}
+  .dash-card-label{font-size:12px;color:var(--gray3);margin-bottom:6px;font-weight:500;}
+  .dash-card-value{font-size:22px;font-weight:700;font-family:'Syne',sans-serif;color:var(--navy);}
+  .dash-card-sub{font-size:11px;color:var(--green);margin-top:4px;}
+  .loans-section{background:var(--white);border:1px solid var(--gray2);border-radius:var(--radius);padding:24px;margin-bottom:20px;}
+  .loans-section h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:16px;}
+  .loan-card{border:1px solid var(--gray2);border-radius:12px;padding:16px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s;}
+  .loan-card:last-child{margin-bottom:0;}
+  .loan-card:hover{border-color:var(--orange);box-shadow:0 4px 16px rgba(245,130,32,.08);}
+  .loan-card-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .loan-type-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;text-transform:uppercase;letter-spacing:.5px;}
+  .loan-type-badge.las{background:#fce7f3;color:#be185d;}
+  .loan-type-badge.lamf{background:#dcfce7;color:#166534;}
+  .loan-type-badge.default{background:#dbeafe;color:var(--blue);}
+  .loan-status{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;}
+  .loan-status.active{background:#dcfce7;color:#166534;}
+  .loan-status.closed{background:var(--gray2);color:var(--gray3);}
+  .loan-status.defaulted{background:#fee2e2;color:#991b1b;}
+  .loan-meta{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .lm-item .lm-label{font-size:11px;color:var(--gray3);margin-bottom:2px;}
+  .lm-item .lm-value{font-size:13px;font-weight:600;color:var(--text);}
+  .loan-assets-wrap{margin-top:12px;padding-top:12px;border-top:1px solid var(--gray2);}
+  .loan-assets-wrap .la-head{font-size:11px;font-weight:700;color:var(--gray3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px;}
+  .la-row{display:flex;justify-content:space-between;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--gray2);}
+  .la-row:last-child{border-bottom:none;}
+  .loans-empty{text-align:center;padding:28px;color:var(--gray3);font-size:14px;}
+  .loans-loading{text-align:center;padding:20px;color:var(--gray3);font-size:13px;}
+  .profile-detail{background:var(--white);border:1px solid var(--gray2);border-radius:var(--radius);padding:24px;}
+  .profile-detail h3{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:18px;color:var(--navy);}
+  .profile-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--gray2);font-size:14px;}
+  .profile-row:last-child{border-bottom:none;}
+  .profile-row .key{color:var(--gray3);min-width:120px;font-size:13px;}
+  .profile-row .val{font-weight:500;color:var(--text);}
+  .features-section{background:var(--white);padding:72px 48px;}
+  .section-label{font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--orange);margin-bottom:10px;}
+  .section-title{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;color:var(--navy);margin-bottom:12px;letter-spacing:-.5px;}
+  .section-sub{font-size:16px;color:var(--gray3);max-width:500px;line-height:1.7;margin-bottom:48px;}
+  .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px;}
+  .feature-card{border:1px solid var(--gray2);border-radius:var(--radius);padding:28px;transition:all .25s;position:relative;overflow:hidden;}
+  .feature-card::after{content:'';position:absolute;bottom:0;left:0;width:0;height:2px;background:var(--orange);transition:width .3s;}
+  .feature-card:hover::after{width:100%;}
+  .feature-card:hover{border-color:var(--orange);box-shadow:0 8px 32px rgba(245,130,32,.1);}
+  .feature-icon{font-size:28px;margin-bottom:16px;}
+  .feature-card h4{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+  .feature-card p{font-size:14px;color:var(--gray3);line-height:1.6;}
+  footer{background:var(--navy);color:rgba(255,255,255,.5);text-align:center;padding:24px 48px;font-size:13px;}
+  footer span{color:var(--orange);}
+  #chat-fab{position:fixed;bottom:calc(24px + var(--safe-bottom));right:20px;z-index:400;width:58px;height:58px;border-radius:50%;background:linear-gradient(135deg,var(--navy),#1a3a6e);border:none;cursor:pointer;box-shadow:0 6px 24px rgba(10,22,40,.4);display:flex;align-items:center;justify-content:center;font-size:24px;transition:transform .3s;animation:fabPulse 3s infinite;}
+  @keyframes fabPulse{0%,100%{box-shadow:0 6px 24px rgba(10,22,40,.4),0 0 0 0 rgba(245,130,32,.4)}50%{box-shadow:0 6px 24px rgba(10,22,40,.4),0 0 0 10px rgba(245,130,32,0)}}
+  #chat-fab:hover{transform:scale(1.08);}
+  #chat-fab .fab-badge{position:absolute;top:-2px;right:-2px;width:17px;height:17px;background:var(--orange);border-radius:50%;border:2px solid white;font-size:9px;color:white;display:flex;align-items:center;justify-content:center;font-weight:700;}
+  #chat-window{position:fixed;bottom:calc(96px + var(--safe-bottom));right:20px;z-index:400;width:375px;max-width:calc(100vw - 28px);background:var(--white);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.22);display:none;flex-direction:column;overflow:hidden;max-height:calc(100vh - 130px);}
+  #chat-window.open{display:flex;animation:chatUp .32s cubic-bezier(.34,1.56,.64,1);}
+  @keyframes chatUp{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+  .chat-header{background:var(--navy);padding:14px 18px;display:flex;align-items:center;gap:10px;flex-shrink:0;}
+  .chat-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#e8640a);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+  .chat-header-info{flex:1;}
+  .chat-header-info h4{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--white);}
+  .chat-header-info p{font-size:11px;color:rgba(255,255,255,.5);margin-top:1px;}
+  .chat-online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-right:4px;animation:blink 2s infinite;}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+  .chat-close-btn{background:rgba(255,255,255,.1);border:none;color:white;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;transition:background .2s;}
+  .chat-close-btn:hover{background:rgba(255,255,255,.2);}
+  #chat-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;background:var(--gray1);min-height:260px;}
+  #chat-messages::-webkit-scrollbar{width:3px;}
+  #chat-messages::-webkit-scrollbar-thumb{background:var(--gray2);border-radius:3px;}
+  .chat-msg{display:flex;gap:7px;align-items:flex-end;}
+  .chat-msg.user{flex-direction:row-reverse;}
+  .chat-msg-bubble{max-width:80%;padding:9px 13px;border-radius:16px;font-size:13.5px;line-height:1.55;word-break:break-word;}
+  .chat-msg.bot .chat-msg-bubble{background:var(--white);color:var(--text);border-bottom-left-radius:4px;border:1px solid var(--gray2);box-shadow:0 1px 4px rgba(0,0,0,.04);}
+  .chat-msg.user .chat-msg-bubble{background:var(--navy);color:var(--white);border-bottom-right-radius:4px;}
+  .chat-msg-bubble ol,.chat-msg-bubble ul{padding-left:18px;margin-top:5px;}
+  .chat-msg-bubble li{margin-bottom:3px;}
+  .chat-bot-mini{width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,var(--orange),#e8640a);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+  .chat-typing{display:flex;gap:4px;align-items:center;padding:9px 13px;}
+  .chat-typing span{width:6px;height:6px;border-radius:50%;background:var(--gray3);animation:dotBounce 1.2s infinite;}
+  .chat-typing span:nth-child(2){animation-delay:.2s;}
+  .chat-typing span:nth-child(3){animation-delay:.4s;}
+  @keyframes dotBounce{0%,80%,100%{transform:scale(.7);opacity:.4}40%{transform:scale(1);opacity:1}}
+  .quick-replies{display:flex;flex-wrap:wrap;gap:6px;padding:6px 14px 10px;background:var(--gray1);}
+  .qr-btn{background:var(--white);border:1.5px solid var(--gray2);color:var(--navy);padding:5px 11px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s;white-space:nowrap;}
+  .qr-btn:hover{border-color:var(--orange);color:var(--orange);background:#fff8f2;}
+  .chat-login-step{padding:10px 14px calc(10px + var(--safe-bottom));display:flex;flex-direction:column;gap:8px;background:var(--white);border-top:1px solid var(--gray2);}
+  .chat-login-step input{width:100%;padding:10px 13px;border:1.5px solid var(--gray2);border-radius:10px;font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;}
+  .chat-login-step input:focus{border-color:var(--blue);}
+  .chat-login-btn{background:var(--navy);color:white;border:none;border-radius:10px;padding:11px;font-size:14px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;}
+  .chat-login-btn:hover{background:var(--blue);}
+  .chat-skip-btn{background:none;border:none;color:var(--gray3);font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;text-align:center;}
+  .chat-input-area{padding:10px 14px calc(10px + var(--safe-bottom));border-top:1px solid var(--gray2);display:flex;gap:8px;align-items:flex-end;flex-shrink:0;background:var(--white);}
+  #chat-input{flex:1;border:1.5px solid var(--gray2);border-radius:12px;padding:9px 13px;font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);resize:none;outline:none;max-height:90px;transition:border-color .2s;line-height:1.4;}
+  #chat-input:focus{border-color:var(--blue);}
+  #chat-send{background:var(--navy);border:none;width:38px;height:38px;border-radius:10px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:white;font-size:15px;transition:background .2s;flex-shrink:0;}
+  #chat-send:hover{background:var(--blue);}
+  #chat-send:disabled{opacity:.45;cursor:not-allowed;}
+  @media(max-width:900px){header{padding:0 18px;}nav{display:none;}.hamburger{display:flex;}.btn-outline{display:none;}#preLoginActions .btn-primary{font-size:12px;padding:7px 12px;}#userNameChip{display:none;}#postLoginActions .btn-danger{font-size:12px;padding:6px 10px;}}
+  @media(max-width:600px){header{padding:0 14px;height:56px;}.hero{flex-direction:column;padding:36px 18px 44px;text-align:center;min-height:auto;gap:28px;}.hero h1{font-size:30px;}.hero p{font-size:15px;}.hero-right{width:100%;}.stats-card{width:100%;}.hero-ctas{justify-content:center;}.features-section{padding:44px 18px;}.section-title{font-size:26px;}.features-grid{grid-template-columns:1fr 1fr;}.dashboard-section{padding:16px 14px;}.welcome-bar{padding:16px;}.welcome-bar h2{font-size:16px;}.dashboard-grid{grid-template-columns:1fr 1fr;gap:10px;}.dash-card{padding:14px;}.dash-card-value{font-size:17px;}.profile-detail{padding:16px;}.profile-row{flex-direction:column;align-items:flex-start;gap:2px;}.loans-section{padding:16px;}.loan-meta{grid-template-columns:1fr 1fr;}footer{padding:16px;font-size:11px;}#chat-window{right:8px;left:8px;width:auto;max-width:none;bottom:calc(80px + var(--safe-bottom));max-height:calc(100vh - 105px);}#chat-fab{right:14px;bottom:calc(16px + var(--safe-bottom));width:52px;height:52px;font-size:21px;}}
+  @media(max-width:380px){.features-grid{grid-template-columns:1fr;}.dashboard-grid{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="/">
+    <img src="/static/Companyicon.png" style="height:50px;" alt="Mirae Finance" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+    <div style="display:none;font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--navy);align-items:center;gap:6px;"><span style="color:var(--orange);">●</span> Mira Finance</div>
+  </a>
+  <nav>
+    <a href="#">Home</a><a href="#">About</a><a href="#">Products</a><a href="#">Calculator</a><a href="#">More</a>
+  </nav>
+  <div class="header-actions">
+    <div id="preLoginActions" style="display:flex;align-items:center;gap:8px;">
+      <button class="btn-outline" onclick="openModal()">Login</button>
+      <button class="btn-primary" onclick="openModal()">Apply via Web</button>
+    </div>
+    <div id="postLoginActions" style="display:none;align-items:center;gap:8px;">
+      <div class="user-chip">
+        <div class="user-avatar" id="userAvatarChip"></div>
+        <span id="userNameChip"></span>
+      </div>
+      <button class="btn-danger" onclick="logout()">Logout</button>
+    </div>
+    <button class="hamburger" onclick="toggleMobileNav()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav" onclick="closeMobileNavOutside(event)">
+  <div class="mobile-nav-drawer">
+    <div class="mnav-header">
+      <span style="font-family:'Syne',sans-serif;font-weight:800;font-size:18px;color:var(--navy);"><span style="color:var(--orange);">●</span> Mira Finance</span>
+      <button class="mnav-close-btn" onclick="toggleMobileNav()">✕</button>
+    </div>
+    <a href="#" onclick="toggleMobileNav()">🏠 Home</a>
+    <a href="#" onclick="toggleMobileNav()">ℹ️ About</a>
+    <a href="#" onclick="toggleMobileNav()">💰 Products</a>
+    <a href="#" onclick="toggleMobileNav()">🧮 Calculator</a>
+    <a href="#" onclick="toggleMobileNav()">📄 More</a>
+    <hr class="mnav-sep">
+    <div class="mnav-user-box" id="mnavUserBox">
+      <div class="mnav-user-name" id="mnavUserName"></div>
+      <div class="mnav-user-email" id="mnavUserEmail"></div>
+      <button class="mnav-logout-btn" onclick="logout();toggleMobileNav();">Logout</button>
+    </div>
+    <a href="#" id="mnavLoginLink" onclick="openModal();toggleMobileNav();" style="color:var(--blue);font-weight:600;">🔑 Login / Sign Up</a>
+  </div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero" id="heroSection">
+  <div class="hero-text">
+    <div class="hero-badge">🇮🇳 Trusted by 50,000+ Indians</div>
+    <h1>Life's Expenses,<br><span>Simplified!</span></h1>
+    <p>Take control of your finances with ease and transparency. Fast loans, clear terms, and a range of plans designed to meet your every need.</p>
+    <div class="hero-ctas">
+      <button class="hero-cta-primary" onclick="openModal()">Get Started Free →</button>
+      <button class="hero-cta-secondary" onclick="openModal()">⬇ Download App</button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="stats-card">
+      <h3>Live Loan Rates</h3>
+      <div class="stat-row"><span class="stat-label">Personal Loan</span><span class="stat-value green">10.25% p.a.</span></div>
+      <div class="stat-row"><span class="stat-label">Loan Against Shares</span><span class="stat-value orange">10.25% p.a.</span></div>
+      <div class="stat-row"><span class="stat-label">Loan Against MF</span><span class="stat-value green">10.25% p.a.</span></div>
+      <div class="stat-row"><span class="stat-label">Business Loan</span><span class="stat-value orange">13.00% p.a.</span></div>
+      <div class="cta-mini-card">
+        <span>Loan Against Shares<br>@10.25% p.a.</span>
+        <button class="cta-mini-btn" onclick="openModal()">Apply Now</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DASHBOARD -->
+<section class="dashboard-section" id="dashboardSection">
+  <div class="welcome-bar">
+    <div><h2 id="dashWelcome">Welcome back!</h2><p id="dashEmail"></p></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <span style="font-size:12px;color:rgba(255,255,255,.5);">✓ Verified Member</span>
+      <button class="btn-danger" onclick="logout()">Logout</button>
+    </div>
+  </div>
+  <div class="dashboard-grid">
+    <div class="dash-card"><div class="dash-card-icon" style="background:#dbeafe;">💳</div><div class="dash-card-label">Active Loans</div><div class="dash-card-value" id="dActiveLoan">—</div><div class="dash-card-sub" id="dActiveSub"></div></div>
+    <div class="dash-card"><div class="dash-card-icon" style="background:#dcfce7;">📈</div><div class="dash-card-label">Total Loan Amount</div><div class="dash-card-value" id="dTotalAmt">—</div><div class="dash-card-sub">All active loans</div></div>
+    <div class="dash-card"><div class="dash-card-icon" style="background:#fef9c3;">💰</div><div class="dash-card-label">Interest Rate</div><div class="dash-card-value" id="dRate">—</div><div class="dash-card-sub">p.a. on utilized</div></div>
+    <div class="dash-card"><div class="dash-card-icon" style="background:#fce7f3;">🏛️</div><div class="dash-card-label">Pledged Assets Value</div><div class="dash-card-value" id="dPledged">—</div><div class="dash-card-sub" id="dAssetCnt"></div></div>
+  </div>
+  <div class="dashboard-grid" id="emiStatsRow" style="display:none;margin-top:0;"></div>
+  <div class="loans-section">
+    <h3>📋 Your Loans</h3>
+    <div id="loansContainer"><div class="loans-loading">🔄 Loading your loans…</div></div>
+  </div>
+  <div class="profile-detail">
+    <h3>Your Profile</h3>
+    <div class="profile-row"><span class="key">Full Name</span><span class="val" id="profileName">—</span></div>
+    <div class="profile-row"><span class="key">Email Address</span><span class="val" id="profileEmail">—</span></div>
+    <div class="profile-row"><span class="key">Mobile Number</span><span class="val" id="profileMobile">—</span></div>
+    <div class="profile-row"><span class="key">Account Status</span><span class="val" style="color:var(--green);">✔ Verified & Active</span></div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section">
+  <div class="section-label">Why Choose Mira</div>
+  <div class="section-title">Fast, Easy &amp; Transparent</div>
+  <div class="section-sub">A smarter way to borrow — built around your life, not the other way around.</div>
+  <div class="features-grid">
+    <div class="feature-card"><div class="feature-icon">⚡</div><h4>Instant Disbursal</h4><p>Loan credited within minutes of approval, 24/7.</p></div>
+    <div class="feature-card"><div class="feature-icon">🔒</div><h4>Zero Hidden Charges</h4><p>Complete transparency on rates, fees, and repayment.</p></div>
+    <div class="feature-card"><div class="feature-icon">📱</div><h4>100% Digital</h4><p>Apply, track, and repay entirely online.</p></div>
+    <div class="feature-card"><div class="feature-icon">🤝</div><h4>Flexible Repayment</h4><p>Choose tenures from 12 to 36 months.</p></div>
+    <div class="feature-card"><div class="feature-icon">🛡️</div><h4>RBI Compliant</h4><p>NBFC registered. Your data and money always safe.</p></div>
+    <div class="feature-card"><div class="feature-icon">💬</div><h4>Dedicated Support</h4><p>Expert support via chat, email, and phone.</p></div>
+  </div>
+</section>
+<footer>&copy; 2024 <span>Mira Finance</span>. All rights reserved. NBFC Registered · RBI Compliant · Made in India</footer>
+
+<!-- PWA BANNER -->
+<div id="pwa-banner">
+  <div><p><strong>📱 Install App</strong><br>Quick access to your loans anytime.</p></div>
+  <button id="pwa-install-btn">Install</button>
+  <button id="pwa-dismiss" onclick="dismissPWA()">✕</button>
+</div>
+
+<!-- CHATBOT -->
+<button id="chat-fab" onclick="toggleChat()">🤖<span class="fab-badge">1</span></button>
+<div id="chat-window">
+  <div class="chat-header">
+    <div class="chat-avatar">🤖</div>
+    <div class="chat-header-info">
+      <h4>Mira AI Assistant</h4>
+      <p><span class="chat-online-dot"></span>Powered by AI · Always here</p>
+    </div>
+    <button class="chat-close-btn" onclick="toggleChat()">✕</button>
+  </div>
+  <div id="chat-messages"></div>
+  <div class="quick-replies" id="quick-replies"></div>
+  <div id="chat-login-area" style="display:none;"></div>
+  <div class="chat-input-area">
+    <textarea id="chat-input" placeholder="Ask me anything…" rows="1" onkeydown="chatKeyDown(event)" oninput="autoResize(this)"></textarea>
+    <button id="chat-send" onclick="sendChatMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+/* ═══ STATE ═══ */
+let currentUser = null;
+let userLoansData = [];
+let userEmiData = [];
+let chatOpen = false, chatInitialized = false, chatLoginState = null, chatLoginEmail = '';
+
+/* ═══ API HELPERS (call Flask backend) ═══ */
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+    body: opts.body ? JSON.stringify(opts.body) : undefined,
+  });
+  return r.json();
+}
+
+/* ═══ AUTH ═══ */
+function getUser() { return currentUser; }
+
+async function checkUser(email) {
+  const data = await api(`/api/customer?email=${encodeURIComponent(email)}`);
+  if (data.found) return data.user;
+  return null;
+}
+
+async function showUserLoggedIn(user) {
+  currentUser = user;
+  localStorage.setItem('mira_user', JSON.stringify(user));
+
+  document.getElementById('preLoginActions').style.display = 'none';
+  document.getElementById('postLoginActions').style.display = 'flex';
+  document.getElementById('mnavLoginLink').style.display = 'none';
+  const ub = document.getElementById('mnavUserBox'); ub.classList.add('visible');
+  document.getElementById('mnavUserName').textContent = user.full_name || 'Customer';
+  document.getElementById('mnavUserEmail').textContent = user.email || '';
+  const initials = (user.full_name || user.email || 'U').split(' ').map(w => w[0]).slice(0,2).join('').toUpperCase();
+  document.getElementById('userAvatarChip').textContent = initials;
+  document.getElementById('userNameChip').textContent = (user.full_name || user.email).split(' ')[0];
+  document.getElementById('dashWelcome').textContent = 'Welcome back, ' + ((user.full_name || 'User').split(' ')[0]) + '! 👋';
+  document.getElementById('dashEmail').textContent = user.email;
+  document.getElementById('profileName').textContent = user.full_name || '—';
+  document.getElementById('profileEmail').textContent = user.email || '—';
+  document.getElementById('profileMobile').textContent = user.mobile || '—';
+  document.getElementById('heroSection').style.display = 'none';
+  document.getElementById('dashboardSection').classList.add('visible');
+}
+
+async function logout() {
+  await api('/api/logout', { method: 'POST' });
+  currentUser = null; userLoansData = []; userEmiData = [];
+  localStorage.removeItem('mira_user');
+  document.getElementById('preLoginActions').style.display = 'flex';
+  document.getElementById('postLoginActions').style.display = 'none';
+  document.getElementById('heroSection').style.display = 'flex';
+  document.getElementById('dashboardSection').classList.remove('visible');
+  document.getElementById('mnavLoginLink').style.display = 'flex';
+  document.getElementById('mnavUserBox').classList.remove('visible');
+  chatInitialized = false; chatLoginState = null;
+  document.getElementById('chat-messages').innerHTML = '';
+  document.getElementById('quick-replies').innerHTML = '';
+  if (chatOpen) { chatOpen = false; document.getElementById('chat-window').classList.remove('open'); }
+}
+
+/* ═══ DATA LOADING ═══ */
+async function loadUserData(customerId) {
+  try {
+    userLoansData = await api(`/api/loans/${customerId}`);
+    if (!Array.isArray(userLoansData)) userLoansData = [];
+    renderLoans(userLoansData);
+  } catch(e) { console.error('Loans error:', e); }
+
+  try {
+    userEmiData = await api(`/api/emi/${customerId}`);
+    if (!Array.isArray(userEmiData)) userEmiData = [];
+    renderEmiStats(userEmiData);
+  } catch(e) { console.error('EMI error:', e); }
+}
+
+function renderLoans(loans) {
+  const active = loans.filter(l => l.loan_status === 'ACTIVE');
+  const totalAmt = active.reduce((s,l) => s + Number(l.loan_amount || 0), 0);
+  const allAssets = loans.flatMap(l => l.assets || []);
+  const totalPledged = allAssets.reduce((s,a) => s + Number(a.pledged_value || 0), 0);
+  const rates = [...new Set(active.map(l => l.interest_rate))];
+
+  document.getElementById('dActiveLoan').textContent = active.length;
+  document.getElementById('dActiveSub').textContent = `${active.length} active loan${active.length !== 1 ? 's' : ''}`;
+  document.getElementById('dTotalAmt').textContent = totalAmt > 0 ? `₹${totalAmt.toLocaleString('en-IN')}` : '₹0';
+  document.getElementById('dRate').textContent = rates.length === 1 ? `${rates[0]}%` : rates.length > 1 ? `${Math.min(...rates)}%+` : '—';
+  document.getElementById('dPledged').textContent = totalPledged > 0 ? `₹${totalPledged.toLocaleString('en-IN')}` : '—';
+  document.getElementById('dAssetCnt').textContent = `${allAssets.length} asset(s) pledged`;
+
+  const c = document.getElementById('loansContainer');
+  if (!loans.length) { c.innerHTML = `<div class="loans-empty">🏦 No loans found.<br><small>Apply for a loan to get started!</small></div>`; return; }
+
+  c.innerHTML = loans.map(l => {
+    const dDate = l.disbursement_date ? new Date(l.disbursement_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : 'N/A';
+    const sCls = (l.loan_status || '').toLowerCase();
+    const lType = (l.loan_type || '').toLowerCase();
+    const tCls = lType === 'las' ? 'las' : lType === 'lamf' ? 'lamf' : 'default';
+    const mInt = l.disbursed_amount ? ((Number(l.disbursed_amount) * Number(l.interest_rate)) / (100 * 12)).toFixed(0) : 0;
+    const shortId = l.loan_id ? l.loan_id.substring(0,8).toUpperCase() : '';
+    const assetsHtml = (l.assets || []).length > 0 ? `
+      <div class="loan-assets-wrap">
+        <div class="la-head">Pledged Assets</div>
+        ${l.assets.map(a => `<div class="la-row"><span>${a.asset_name || 'Asset'} <span style="color:var(--gray3);font-size:11px;">(${a.asset_type})</span></span><span style="font-weight:600;">₹${Number(a.pledged_value||0).toLocaleString('en-IN')}</span></div>`).join('')}
+      </div>` : '';
+    return `<div class="loan-card">
+      <div class="loan-card-header">
+        <div><span class="loan-type-badge ${tCls}">${l.loan_type || 'LOAN'}</span><span style="font-size:11px;color:var(--gray3);margin-left:8px;">ID: ${shortId}…</span></div>
+        <span class="loan-status ${sCls}">${l.loan_status || 'ACTIVE'}</span>
+      </div>
+      <div class="loan-meta">
+        <div class="lm-item"><div class="lm-label">Loan Amount</div><div class="lm-value">₹${Number(l.loan_amount||0).toLocaleString('en-IN')}</div></div>
+        <div class="lm-item"><div class="lm-label">Disbursed</div><div class="lm-value">₹${Number(l.disbursed_amount||0).toLocaleString('en-IN')}</div></div>
+        <div class="lm-item"><div class="lm-label">Interest Rate</div><div class="lm-value">${l.interest_rate}% p.a.</div></div>
+        <div class="lm-item"><div class="lm-label">Tenure</div><div class="lm-value">${l.tenure_months||'—'} months</div></div>
+        <div class="lm-item"><div class="lm-label">Disbursal Date</div><div class="lm-value">${dDate}</div></div>
+        <div class="lm-item"><div class="lm-label">Monthly Interest</div><div class="lm-value" style="color:var(--orange);">₹${Number(mInt).toLocaleString('en-IN')}/mo</div></div>
+      </div>
+      ${assetsHtml}
+    </div>`;
+  }).join('');
+}
+
+function renderEmiStats(emis) {
+  if (!emis || !emis.length) return;
+  const paid = emis.filter(e => e.payment_status === 'PAID');
+  const pending = emis.filter(e => e.payment_status === 'PENDING' || e.payment_status === 'OVERDUE');
+  const totalPaid = paid.reduce((s,e) => s + Number(e.emi_amount||0), 0);
+  const totalPending = pending.reduce((s,e) => s + Number(e.emi_amount||0), 0);
+  const withBalance = emis.filter(e => e.remaining_balance != null);
+  const latestBalance = withBalance.length ? Math.min(...withBalance.map(e => Number(e.remaining_balance))) : null;
+  const el = document.getElementById('emiStatsRow'); if (!el) return;
+  el.innerHTML = `
+    <div class="dash-card" style="border-top:3px solid var(--green);">
+      <div class="dash-card-icon" style="background:#dcfce7;">✅</div>
+      <div class="dash-card-label">EMIs Paid</div>
+      <div class="dash-card-value" style="color:var(--green);">${paid.length}</div>
+      <div class="dash-card-sub">Total ₹${totalPaid.toLocaleString('en-IN')}</div>
+    </div>
+    <div class="dash-card" style="border-top:3px solid var(--orange);">
+      <div class="dash-card-icon" style="background:#fff7ed;">🔔</div>
+      <div class="dash-card-label">EMIs Pending</div>
+      <div class="dash-card-value" style="color:var(--orange);">${pending.length}</div>
+      <div class="dash-card-sub">${totalPending > 0 ? `Due ₹${totalPending.toLocaleString('en-IN')}` : 'All clear! ✓'}</div>
+    </div>
+    ${latestBalance != null ? `<div class="dash-card" style="border-top:3px solid var(--blue);">
+      <div class="dash-card-icon" style="background:#dbeafe;">💰</div>
+      <div class="dash-card-label">Remaining Balance</div>
+      <div class="dash-card-value" style="font-size:16px;">₹${Number(latestBalance).toLocaleString('en-IN')}</div>
+      <div class="dash-card-sub">Outstanding principal</div>
+    </div>` : ''}`;
+  el.style.display = 'grid';
+}
+
+/* ═══ MODAL ═══ */
+function openModal() { document.getElementById('modalOverlay').classList.add('active'); renderStep('email'); }
+function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
+function closeModalOutside(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+function showMsg(text, type) { const el = document.getElementById('modalMsg'); if (!el) return; el.textContent = text; el.className = 'modal-msg ' + type; }
+
+function renderStep(step, data = {}) {
+  const box = document.getElementById('modalContent');
+  if (step === 'email') {
+    box.innerHTML = `<div class="modal-logo"><span style="color:var(--orange);">●</span> Mira Finance</div>
+      <div class="modal-subtitle">Sign in or create your account in seconds</div>
+      <div class="step-indicator"><div class="step active"></div><div class="step"></div><div class="step"></div></div>
+      <div class="form-group"><label>Email Address</label><input type="email" id="emailInput" placeholder="yourname@example.com" autofocus></div>
+      <button class="modal-btn" id="sendOtpBtn" onclick="sendOtp()">Send OTP →</button>
+      <div class="modal-msg" id="modalMsg"></div>`;
+  }
+  if (step === 'otp') {
+    box.innerHTML = `<div class="modal-logo"><span style="color:var(--orange);">●</span> Mira Finance</div>
+      <div class="modal-subtitle">OTP sent to <strong>${data.email}</strong></div>
+      <div class="step-indicator"><div class="step done"></div><div class="step active"></div><div class="step"></div></div>
+      <div class="form-group"><label>One-Time Password</label><input type="text" id="otpInput" placeholder="Enter 6-digit OTP" maxlength="6" autofocus></div>
+      <button class="modal-btn" onclick="verifyOtp('${data.email}')">Verify OTP →</button>
+      <p class="otp-hint">Didn't receive? <a href="#" onclick="openModal();return false;" style="color:var(--blue);">Resend OTP</a></p>
+      <div class="modal-msg" id="modalMsg"></div>`;
+  }
+  if (step === 'register') {
+    box.innerHTML = `<div class="modal-logo"><span style="color:var(--orange);">●</span> Mira Finance</div>
+      <div class="modal-subtitle">Almost there! Complete your profile</div>
+      <div class="step-indicator"><div class="step done"></div><div class="step done"></div><div class="step active"></div></div>
+      <div class="form-group"><label>Full Name</label><input type="text" id="nameInput" placeholder="Rajesh Kumar" autofocus></div>
+      <div class="form-group"><label>Mobile Number</label><input type="tel" id="mobileInput" placeholder="9876543210" maxlength="10"></div>
+      <button class="modal-btn" onclick="registerUser('${data.email}')">Complete Registration →</button>
+      <div class="modal-msg" id="modalMsg"></div>`;
+  }
+}
+
+async function sendOtp() {
+  const email = document.getElementById('emailInput').value.trim();
+  if (!email || !email.includes('@')) { showMsg('Please enter a valid email address.', 'error'); return; }
+  const btn = document.getElementById('sendOtpBtn'); btn.disabled = true; btn.textContent = 'Sending…';
+  await api('/api/otp/generate', { method: 'POST', body: { email } });
+  renderStep('otp', { email });
+  setTimeout(() => showMsg('OTP sent! Check your inbox.', 'success'), 80);
+}
+
+async function verifyOtp(email) {
+  const otp = document.getElementById('otpInput').value.trim();
+  if (!otp) { showMsg('Please enter the OTP.', 'error'); return; }
+  showMsg('Verifying…', 'info');
+  const data = await api('/api/otp/verify', { method: 'POST', body: { email, otp } });
+  if (data.status === 'verified') {
+    const user = await checkUser(email);
+    if (user) {
+      closeModal(); await showUserLoggedIn(user);
+      if (user.customer_id) await loadUserData(user.customer_id);
+    } else {
+      renderStep('register', { email });
+    }
+  } else {
+    showMsg('Invalid OTP. Please try again.', 'error');
+  }
+}
+
+async function registerUser(email) {
+  const full_name = document.getElementById('nameInput').value.trim();
+  const mobile = document.getElementById('mobileInput').value.trim();
+  if (!full_name) { showMsg('Please enter your full name.', 'error'); return; }
+  if (!mobile || mobile.length < 10) { showMsg('Enter a valid 10-digit mobile number.', 'error'); return; }
+  showMsg('Creating your account…', 'info');
+  const data = await api('/api/customer/register', { method: 'POST', body: { email, full_name, mobile } });
+  if (data.success && data.user) {
+    closeModal(); await showUserLoggedIn(data.user);
+  } else {
+    showMsg('Registration failed. Please try again.', 'error');
+  }
+}
+
+/* ═══ CHATBOT ═══ */
+function toggleChat() {
+  chatOpen = !chatOpen;
+  document.getElementById('chat-window').classList.toggle('open', chatOpen);
+  if (chatOpen) {
+    document.querySelector('#chat-fab .fab-badge').style.display = 'none';
+    if (!chatInitialized) initChat();
+  }
+}
+
+function addChatMsg(text, role, isHTML = false) {
+  const msgs = document.getElementById('chat-messages');
+  const wrap = document.createElement('div'); wrap.className = `chat-msg ${role}`;
+  if (role === 'bot') { const m = document.createElement('div'); m.className = 'chat-bot-mini'; m.textContent = '🤖'; wrap.appendChild(m); }
+  const b = document.createElement('div'); b.className = 'chat-msg-bubble';
+  if (isHTML) b.innerHTML = text; else b.textContent = text;
+  wrap.appendChild(b); msgs.appendChild(wrap); msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const w = document.createElement('div'); w.className = 'chat-msg bot'; w.id = 'typing-indicator';
+  const m = document.createElement('div'); m.className = 'chat-bot-mini'; m.textContent = '🤖'; w.appendChild(m);
+  const t = document.createElement('div'); t.className = 'chat-msg-bubble chat-typing'; t.innerHTML = '<span></span><span></span><span></span>'; w.appendChild(t);
+  msgs.appendChild(w); msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() { const t = document.getElementById('typing-indicator'); if (t) t.remove(); }
+function setQR(arr) {
+  const qr = document.getElementById('quick-replies'); qr.innerHTML = '';
+  arr.forEach(r => { const b = document.createElement('button'); b.className = 'qr-btn'; b.textContent = r; b.onclick = () => { qr.innerHTML = ''; handleInput(r); }; qr.appendChild(b); });
+}
+function setInputEnabled(on) { document.getElementById('chat-input').disabled = !on; document.getElementById('chat-send').disabled = !on; }
+
+function initChat() {
+  chatInitialized = true;
+  const user = getUser();
+  const hasL = userLoansData && userLoansData.length > 0;
+  if (!user) {
+    addChatMsg('👋 Hi! I\'m <strong>Mira AI</strong>, your personal finance assistant.<br><br>I can help with your loans, EMIs, interest rates, and more. <strong>Login</strong> to see your full account!', 'bot', true);
+    setTimeout(() => setQR(['🔑 Login now', '🏦 How to Login?', '📊 Loan Against Shares', '💹 Loan Against MF', '👤 Personal Loan', '💰 Interest Rates']), 400);
+  } else {
+    const nm = (user.full_name || 'there').split(' ')[0];
+    const paid = userEmiData.filter(e => e.payment_status === 'PAID').length;
+    addChatMsg(`👋 Hi <strong>${nm}</strong>! I'm Mira AI.<br>${hasL ? `You have <strong>${userLoansData.length}</strong> loan(s)${paid ? ` · <strong>${paid}</strong> EMI(s) paid` : ''}. What would you like to know?` : 'How can I help you today?'}`, 'bot', true);
+    setTimeout(() => setQR(hasL
+      ? ['📋 Show my loans', '💰 EMI paid till date', '🔄 Remaining balance', '📅 Next EMI due', '👤 My profile', '📞 Contact support']
+      : ['📊 Loan Against Shares', '💹 Loan Against MF', '👤 Personal Loan', '💰 Interest Rates']), 400);
+  }
+}
+
+function startChatLogin() {
+  chatLoginState = 'email'; setQR([]);
+  const la = document.getElementById('chat-login-area'); la.style.display = 'flex'; la.className = 'chat-login-step';
+  la.innerHTML = `<p style="font-size:12px;color:var(--gray3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;">Enter your email to login</p>
+    <input type="email" id="cEmail" placeholder="yourname@example.com">
+    <button class="chat-login-btn" onclick="doChatEmail()">Send OTP →</button>
+    <button class="chat-skip-btn" onclick="cancelChatLogin()">Skip, just ask a question</button>`;
+  setInputEnabled(false);
+  setTimeout(() => { const e = document.getElementById('cEmail'); if (e) e.focus(); }, 100);
+}
+function cancelChatLogin() {
+  chatLoginState = null; document.getElementById('chat-login-area').style.display = 'none'; setInputEnabled(true);
+  addChatMsg('No problem! Ask me anything about our loan products 😊', 'bot');
+  setQR(['📊 Loan Against Shares', '💹 Loan Against MF', '👤 Personal Loan', '💰 Interest Rates']);
+}
+async function doChatEmail() {
+  const email = document.getElementById('cEmail').value.trim();
+  if (!email || !email.includes('@')) { document.getElementById('cEmail').style.borderColor = '#ef4444'; return; }
+  chatLoginEmail = email; addChatMsg(`Sending OTP to ${email}…`, 'user');
+  await api('/api/otp/generate', { method: 'POST', body: { email } });
+  chatLoginState = 'otp';
+  document.getElementById('chat-login-area').innerHTML = `
+    <p style="font-size:12px;color:var(--gray3);">OTP sent to <strong>${email}</strong></p>
+    <input type="text" id="cOtp" placeholder="6-digit OTP" maxlength="6" style="letter-spacing:4px;text-align:center;">
+    <button class="chat-login-btn" onclick="doChatOTP()">Verify & Login →</button>
+    <button class="chat-skip-btn" onclick="startChatLogin()">← Change email</button>`;
+  addChatMsg('✅ OTP sent! Enter it below.', 'bot');
+  setTimeout(() => { const e = document.getElementById('cOtp'); if (e) e.focus(); }, 100);
+}
+async function doChatOTP() {
+  const otp = document.getElementById('cOtp').value.trim();
+  if (!otp) { document.getElementById('cOtp').style.borderColor = '#ef4444'; return; }
+  addChatMsg('Verifying…', 'user');
+  const data = await api('/api/otp/verify', { method: 'POST', body: { email: chatLoginEmail, otp } });
+  if (data.status === 'verified') {
+    const user = await checkUser(chatLoginEmail);
+    if (user) {
+      document.getElementById('chat-login-area').style.display = 'none'; setInputEnabled(true); chatLoginState = null;
+      await showUserLoggedIn(user);
+      if (user.customer_id) await loadUserData(user.customer_id);
+      const nm = (user.full_name || 'there').split(' ')[0];
+      addChatMsg(`🎉 Welcome back, <strong>${nm}</strong>! How can I help you today?`, 'bot', true);
+      setQR(userLoansData.length ? ['📋 Show my loans', '💰 EMI paid till date', '🔄 Remaining balance', '📅 Next EMI due'] : ['📊 Loan Against Shares', '💹 Loan Against MF']);
+    } else {
+      document.getElementById('chat-login-area').innerHTML = `
+        <p style="font-size:12px;color:var(--gray3);">OTP verified! Complete profile:</p>
+        <input type="text" id="cName" placeholder="Full Name">
+        <input type="tel" id="cMobile" placeholder="10-digit Mobile" maxlength="10">
+        <button class="chat-login-btn" onclick="doChatRegister()">Complete Registration →</button>`;
+      addChatMsg("✅ OTP verified! You're new here — let me set up your account.", 'bot');
+    }
+  } else {
+    addChatMsg('❌ Invalid OTP. Please try again.', 'bot');
+    document.getElementById('cOtp').value = ''; document.getElementById('cOtp').style.borderColor = '#ef4444';
+  }
+}
+async function doChatRegister() {
+  const name = document.getElementById('cName').value.trim(), mobile = document.getElementById('cMobile').value.trim();
+  if (!name || !mobile || mobile.length < 10) return;
+  const data = await api('/api/customer/register', { method: 'POST', body: { email: chatLoginEmail, full_name: name, mobile } });
+  if (data.success && data.user) {
+    document.getElementById('chat-login-area').style.display = 'none'; setInputEnabled(true); chatLoginState = null;
+    await showUserLoggedIn(data.user);
+    addChatMsg(`🎉 Welcome to Mira Finance, ${name.split(' ')[0]}! How can I help?`, 'bot');
+    setQR(['📊 Loan Against Shares', '💹 Loan Against MF', '👤 Personal Loan']);
+  }
+}
+
+/* ─── INSTANT CARD HANDLERS ─── */
+function showProfileCard() {
+  const u = getUser(); if (!u) { addChatMsg('Please log in first to see your profile.', 'bot'); setQR(['🔑 Login now']); return; }
+  addChatMsg(`<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;font-size:13px;">
+    <div style="font-weight:700;color:#0a1628;margin-bottom:12px;font-size:14px;">👤 Your Profile</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#94a3b8;font-size:12px;">Full Name</span><span style="font-weight:600;">${u.full_name||'—'}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#94a3b8;font-size:12px;">Email</span><span style="font-weight:600;">${u.email||'—'}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#94a3b8;font-size:12px;">Mobile</span><span style="font-weight:600;">${u.mobile||'—'}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;"><span style="color:#94a3b8;font-size:12px;">Account Status</span><span style="font-weight:600;color:#22c55e;">✔ Verified & Active</span></div>
+    </div>
+  </div>`, 'bot', true);
+  setQR(['📋 Show my loans', '💰 EMI paid till date', '📞 Support']);
+}
+function showLoansCard() {
+  const u = getUser(); if (!u) { addChatMsg('Please log in first.', 'bot'); setQR(['🔑 Login now']); return; }
+  if (!userLoansData.length) { addChatMsg('⏳ Loan data is loading. Please wait a moment.', 'bot'); return; }
+  const rows = userLoansData.map((l,i) => {
+    const dDate = l.disbursement_date ? new Date(l.disbursement_date).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}) : 'N/A';
+    const mInt = l.disbursed_amount ? ((Number(l.disbursed_amount)*Number(l.interest_rate))/(100*12)).toFixed(0) : 0;
+    return `<div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:12px;margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <span style="font-weight:700;color:#0a1628;font-size:13px;">${i+1}. ${l.loan_type||'LOAN'}</span>
+        <span style="font-size:11px;font-weight:700;color:${l.loan_status==='ACTIVE'?'#16a34a':'#64748b'};">● ${l.loan_status||'ACTIVE'}</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;">
+        <div><span style="color:#94a3b8;">Sanctioned</span><br><strong>₹${Number(l.loan_amount||0).toLocaleString('en-IN')}</strong></div>
+        <div><span style="color:#94a3b8;">Rate</span><br><strong>${l.interest_rate}% p.a.</strong></div>
+        <div><span style="color:#94a3b8;">Tenure</span><br><strong>${l.tenure_months||'—'} months</strong></div>
+        <div><span style="color:#94a3b8;">Monthly Interest</span><br><strong style="color:#f58220;">₹${Number(mInt).toLocaleString('en-IN')}/mo</strong></div>
+      </div>
+    </div>`;
+  }).join('');
+  addChatMsg(`<div style="font-size:13px;"><div style="font-weight:700;color:#0a1628;margin-bottom:10px;font-size:14px;">📋 Your Loans (${userLoansData.length})</div>${rows}</div>`, 'bot', true);
+  setQR(['💰 EMI paid till date', '🔄 Remaining balance', '📅 Next EMI due']);
+}
+function showEmiSummaryCard() {
+  const u = getUser(); if (!u) { addChatMsg('Please log in first.', 'bot'); setQR(['🔑 Login now']); return; }
+  if (!userEmiData.length) { addChatMsg('⏳ EMI data is loading. Please wait a moment.', 'bot'); return; }
+  const paid = userEmiData.filter(e => e.payment_status === 'PAID');
+  const pending = userEmiData.filter(e => ['PENDING','OVERDUE'].includes(e.payment_status));
+  const totalPaid = paid.reduce((s,e) => s + Number(e.emi_amount||0), 0);
+  const totalPending = pending.reduce((s,e) => s + Number(e.emi_amount||0), 0);
+  const withBal = userEmiData.filter(e => e.remaining_balance != null);
+  const latestBal = withBal.length ? Math.min(...withBal.map(e => Number(e.remaining_balance))) : null;
+  addChatMsg(`<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:12px;padding:14px 16px;font-size:13px;">
+    <div style="font-weight:700;color:#166534;margin-bottom:12px;font-size:14px;">💰 EMI Summary</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dcfce7;"><span style="color:#64748b;">✅ EMIs Paid</span><span style="font-weight:700;color:#16a34a;">${paid.length} · ₹${totalPaid.toLocaleString('en-IN')}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #dcfce7;"><span style="color:#64748b;">🔔 Pending / Overdue</span><span style="font-weight:700;color:${pending.length > 0 ? '#ea580c' : '#16a34a'};">${pending.length > 0 ? pending.length + ' · ₹' + totalPending.toLocaleString('en-IN') : 'All clear ✓'}</span></div>
+      ${latestBal != null ? `<div style="display:flex;justify-content:space-between;padding:8px 0;"><span style="color:#64748b;">💼 Remaining Balance</span><span style="font-weight:700;color:#1a56db;">₹${Number(latestBal).toLocaleString('en-IN')}</span></div>` : ''}
+    </div>
+  </div>`, 'bot', true);
+  setQR(['📋 Show my loans', '📅 Next EMI due', '📞 Contact support']);
+}
+function showSupportCard() {
+  addChatMsg(`<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:14px 16px;font-size:13px;">
+    <div style="font-weight:700;color:#0a1628;margin-bottom:12px;font-size:14px;">📞 Contact Support</div>
+    <div style="display:flex;flex-direction:column;gap:0;">
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#94a3b8;">📧 Email</span><span style="font-weight:600;">support@miraefinance.com</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#94a3b8;">📱 Phone</span><span style="font-weight:600;">1800-XXX-XXXX (Toll Free)</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #f1f5f9;"><span style="color:#94a3b8;">🕐 Hours</span><span style="font-weight:600;">Mon–Sat, 9 AM – 6 PM IST</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;"><span style="color:#94a3b8;">💬 Chat</span><span style="font-weight:600;">This chat (instant response)</span></div>
+    </div>
+  </div>`, 'bot', true);
+  setQR(['📋 Show my loans', '💰 EMI paid till date']);
+}
+function showLoginSteps() {
+  addChatMsg(`<div style="background:#f0f7ff;border:1px solid #bfdbfe;border-radius:12px;padding:14px 16px;font-size:13px;">
+    <div style="font-weight:700;color:#1a56db;margin-bottom:10px;font-size:14px;">🔑 How to Login — Step by Step</div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      ${['Click <strong>Login</strong> button in the top-right corner','Enter your registered <strong>email address</strong>','Click <strong>Send OTP</strong> — a 6-digit OTP goes to your inbox','Enter the <strong>6-digit OTP</strong> in the box shown','Click <strong>Verify OTP</strong> — you\'re logged in! 🎉'].map((s,i)=>`<div style="display:flex;gap:8px;align-items:flex-start;"><span style="background:${i<4?'#1a56db':'#22c55e'};color:white;border-radius:50%;width:20px;height:20px;min-width:20px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">${i<4?i+1:'✓'}</span><span>${s}</span></div>`).join('')}
+    </div>
+    <div style="margin-top:10px;padding-top:10px;border-top:1px solid #bfdbfe;font-size:12px;color:#64748b;">💡 No password needed · OTP valid 10 mins</div>
+  </div>`, 'bot', true);
+  setQR(['🔑 Login now', '📊 Loan Against Shares', '💹 Loan Against MF']);
+}
+
+/* ─── INTENT MAP ─── */
+const INTENT_MAP = [
+  { tags:['📋 show my loans','show my loans','my loans','list my loans','how many loans'], fn:'showLoansCard' },
+  { tags:['💰 emi paid till date','emi paid till date','how many emi paid','total emi paid','emi history','emi summary'], fn:'showEmiSummaryCard' },
+  { tags:['🔄 remaining balance','remaining balance','outstanding balance','outstanding amount','how much left to pay'], fn:'showEmiSummaryCard' },
+  { tags:['📊 pledged assets','pledged assets','my pledged assets'], fn:'showLoansCard' },
+  { tags:['👤 my profile','my profile','my account details','show my profile'], fn:'showProfileCard' },
+  { tags:['🏦 how to login?','how to login','login steps','how do i login'], fn:'showLoginSteps' },
+  { tags:['📞 contact support','contact mira support','mira helpline','mira customer care'], fn:'showSupportCard' },
+];
+
+function handleInput(text) {
+  if (chatLoginState) return;
+  const lo = text.toLowerCase().trim();
+  if (!getUser() && (lo.includes('login') || lo.includes('sign in') || text.includes('🔑'))) {
+    addChatMsg(text, 'user'); startChatLogin(); return;
+  }
+  for (const intent of INTENT_MAP) {
+    if (intent.tags.some(tag => lo === tag.toLowerCase() || lo.includes(tag.toLowerCase()))) {
+      if (intent.fn && typeof window[intent.fn] === 'function') {
+        addChatMsg(text, 'user'); window[intent.fn](); return;
+      }
+    }
+  }
+  addChatMsg(text, 'user'); setQR([]); callAI(text);
+}
+
+async function callAI(msg) {
+  showTyping(); setInputEnabled(false);
+  try {
+    const data = await api('/api/chat', {
+      method: 'POST',
+      body: { message: msg, user: currentUser, loans: userLoansData, emis: userEmiData }
+    });
+    removeTyping();
+    let reply = data.reply || "Sorry, I couldn't get a response. Please try again.";
+    const fmt = reply
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^#{1,3}\s(.+)$/gm, '<strong style="display:block;margin-top:6px;color:#0a1628">$1</strong>')
+      .replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+    addChatMsg(fmt, 'bot', true);
+    const hasL = userLoansData && userLoansData.length > 0;
+    setQR(hasL
+      ? ['📋 Show my loans', '💰 EMI paid till date', '🔄 Remaining balance', '📞 Contact support']
+      : ['📊 Loan Against Shares', '💹 Loan Against MF', '👤 Personal Loan']);
+  } catch(e) {
+    removeTyping(); addChatMsg('⚠️ Could not reach Mira AI. Please try again.', 'bot');
+  }
+  setInputEnabled(true); document.getElementById('chat-input').focus();
+}
+
+function sendChatMessage() {
+  const inp = document.getElementById('chat-input'); const t = inp.value.trim();
+  if (!t || inp.disabled) return; inp.value = ''; inp.style.height = 'auto'; handleInput(t);
+}
+function chatKeyDown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendChatMessage(); } }
+function autoResize(el) { el.style.height = 'auto'; el.style.height = Math.min(el.scrollHeight, 90) + 'px'; }
+
+/* ═══ MOBILE NAV ═══ */
+function toggleMobileNav() { document.getElementById('mobileNav').classList.toggle('open'); }
+function closeMobileNavOutside(e) { if (e.target === document.getElementById('mobileNav')) toggleMobileNav(); }
+
+/* ═══ PWA ═══ */
+let dP = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); dP = e; if (!localStorage.getItem('pwa_dismissed')) setTimeout(() => document.getElementById('pwa-banner').classList.add('show'), 3000); });
+document.getElementById('pwa-install-btn').addEventListener('click', async () => { if (dP) { dP.prompt(); await dP.userChoice; dP = null; document.getElementById('pwa-banner').classList.remove('show'); } });
+function dismissPWA() { document.getElementById('pwa-banner').classList.remove('show'); localStorage.setItem('pwa_dismissed','1'); }
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/static/sw.js').catch(() => {}));
+
+/* ═══ INIT ═══ */
+window.onload = async function() {
+  {% if user %}
+  currentUser = {{ user | tojson }};
+  await showUserLoggedIn(currentUser);
+  if (currentUser.customer_id) await loadUserData(currentUser.customer_id);
+  {% else %}
+  const stored = localStorage.getItem('mira_user');
+  if (stored) {
+    try {
+      currentUser = JSON.parse(stored);
+      await showUserLoggedIn(currentUser);
+      if (currentUser.customer_id) await loadUserData(currentUser.customer_id);
+    } catch(e) { localStorage.removeItem('mira_user'); }
+  }
+  {% endif %}
+};
+</script>
+</body>
+</html>
